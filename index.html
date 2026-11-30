@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio</title>
+    <link rel="stylesheet" href="src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- DOM layer rendered in 3D (the laptop screen). Sits *under* the WebGL canvas
+         and shows through a transparent "hole" where the display is. -->
+    <div id="css-layer"></div>
+    <canvas id="webgl"></canvas>
+    <div id="loader"><span>loading</span></div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1018;
+  touch-action: none; /* no page pan/zoom while dragging on touch screens */
+}
+
+/* WebGL on top, but transparent to the pointer so the DOM screen underneath gets
+   real mouse events. Scene picking is done with window-level listeners. */
+#webgl {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
+#css-layer > div {
+  position: fixed !important;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- laptop screen (DOM) ---------- */
+
+.screen {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Empty desktop. Future content mounts in here. */
+.screen .desktop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 20% 10%, #3a4f8a 0%, transparent 60%),
+    radial-gradient(90% 80% at 85% 90%, #6b3d6e 0%, transparent 65%),
+    linear-gradient(160deg, #1c2747 0%, #241c3a 100%);
+}
+
+/* macOS-style drag-select rectangle */
+.screen .selection {
+  position: absolute;
+  display: none;
+  border: 2px solid rgba(190, 210, 255, 0.85);
+  background: rgba(140, 170, 255, 0.22);
+  border-radius: 3px;
+}
+
+/* ---------- loader ---------- */
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #0b1018;
+  color: #8a96ad;
+  font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.2em;
+  transition: opacity 0.8s ease;
+}
+
+#loader.done {
+  opacity: 0;
+  pointer-events: none;
+}
