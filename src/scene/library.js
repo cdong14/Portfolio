@@ -7,7 +7,7 @@ import { buildBottle, buildPhone, buildHub } from './props.js';
 
 /**
  * Grainger Library, 2nd floor, West Gallery (roughly): banks of cherry carrels on a
- * green speckled carpet, teal walls, tall white-framed windows, cream columns.
+ * yellow speckled carpet, teal walls, tall white-framed windows, cream columns.
  * It's evening — the windows are dark and only my carrel's lamp is really on.
  */
 export function buildLibrary(m) {
@@ -82,7 +82,7 @@ function buildRoom(root, m) {
   const zMax = 6;
   const plain = { cast: false };
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), m.carpet);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), m.floor);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(1, 0, -1);
   floor.receiveShadow = true;

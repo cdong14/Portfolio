@@ -48,12 +48,12 @@ function drawWood(g, s) {
   }
 }
 
-// Speckled green library carpet.
+// Speckled golden-yellow library carpet.
 function drawCarpet(g, s) {
   const r = rng(11);
-  g.fillStyle = '#33433a';
+  g.fillStyle = '#b8902c';
   g.fillRect(0, 0, s, s);
-  const specks = ['#4a5d4d', '#25322a', '#58694f', '#1c2621', '#3e5249', '#6b7a5f'];
+  const specks = ['#c9a23a', '#a07a22', '#d6b24c', '#8c6a1c', '#bf9632', '#e0c060'];
   for (let i = 0; i < 26000; i++) {
     g.fillStyle = specks[(r() * specks.length) | 0];
     const d = 1 + r() * 2;
@@ -109,7 +109,7 @@ export function createMaterials() {
     cherry: std({ map: woodV, roughness: 0.55 }),
     cherryH: std({ map: woodH, roughness: 0.55 }),
     laminate: std({ color: COLORS.laminate, roughness: 0.75 }),
-    carpet: std({ map: canvasTexture(512, drawCarpet, { repeat: [12, 12] }), roughness: 1 }),
+    floor: std({ map: canvasTexture(512, drawCarpet, { repeat: [12, 12] }), roughness: 1 }),
     teal: std({ color: COLORS.teal, roughness: 0.9 }),
     cream: std({ color: COLORS.cream, roughness: 0.85 }),
     ceiling: std({ color: COLORS.ceiling, roughness: 0.95 }),

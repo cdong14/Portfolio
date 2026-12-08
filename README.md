@@ -37,7 +37,7 @@ src/
     library.js         room, windows, columns, lights, my seat
     carrel.js          double-sided bank of study carrels
     chair.js, laptop.js, props.js, hand.js
-    materials.js       procedural textures (cherry wood, carpet, night window)
+    materials.js       procedural textures (cherry wood, yellow carpet, night window)
 ```
 
 Screen content goes in `screen.desktop`, the empty `<div class="desktop">` in
