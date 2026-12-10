@@ -126,7 +126,7 @@ export function createMaterials() {
     aluminum: std({ color: 0xc9ccd2, metalness: 0.8, roughness: 0.3 }),
     aluminumDark: std({ color: 0xb2b6bd, metalness: 0.7, roughness: 0.22 }),
     keycap: std({ color: 0x131315, roughness: 0.55 }),
-    bezel: std({ color: 0x050607, roughness: 0.1, metalness: 0.3 }),
+    bezel: std({ color: 0x050607, roughness: 0.3, metalness: 0.3 }),
     phone: std({ color: 0x0c0c0e, roughness: 0.2, metalness: 0.4 }),
     plastic: new THREE.MeshPhysicalMaterial({
       color: 0xe6f0ff,
@@ -160,9 +160,12 @@ export function createMaterials() {
 }
 
 // Reflections only on the shiny things, so the room keeps its evening mood.
+// The bezel stays faint: up close in full screen a strong reflection reads as a glare streak.
+const ENV_INTENSITY = { aluminum: 0.55, aluminumDark: 0.55, bezel: 0.1, phone: 0.35, plastic: 0.35 };
+
 export function applyEnvironment(m, envMap) {
-  for (const key of ['aluminum', 'aluminumDark', 'bezel', 'phone', 'plastic']) {
+  for (const [key, intensity] of Object.entries(ENV_INTENSITY)) {
     m[key].envMap = envMap;
-    m[key].envMapIntensity = key === 'aluminum' || key === 'aluminumDark' ? 0.55 : 0.35;
+    m[key].envMapIntensity = intensity;
   }
 }

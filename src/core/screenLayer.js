@@ -10,12 +10,12 @@ const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
 
 /**
- * A real DOM element glued onto the laptop display. It lives under the WebGL canvas
- * and shows through the display's transparent "hole", so it can later hold any HTML
- * (pages, an iframe, ...) with native mouse and keyboard input.
+ * The laptop screen: an iframe of a real web page (screen/index.html) glued onto the
+ * display. It lives under the WebGL canvas and shows through the display's transparent
+ * "hole". While zoomed in it takes real mouse and keyboard input.
  */
 export class ScreenLayer {
-  constructor({ container, display, displayWidth, displayHeight, pxWidth = 1440 }) {
+  constructor({ container, display, displayWidth, displayHeight, src = 'screen/index.html', pxWidth = 1000 }) {
     this.display = display;
     this.pxWidth = pxWidth;
     this.pxHeight = Math.round((pxWidth * displayHeight) / displayWidth);
@@ -29,12 +29,13 @@ export class ScreenLayer {
     this.element.style.width = `${this.pxWidth}px`;
     this.element.style.height = `${this.pxHeight}px`;
 
-    /** Empty for now — mount screen content here. */
-    this.desktop = document.createElement('div');
-    this.desktop.className = 'desktop';
-    this.selection = document.createElement('div');
-    this.selection.className = 'selection';
-    this.element.append(this.desktop, this.selection);
+    this.mode = 'off';
+    this.frame = document.createElement('iframe');
+    this.frame.className = 'screen-frame';
+    this.frame.title = 'Laptop screen';
+    this.frame.src = src;
+    this.frame.addEventListener('load', () => this.setMode(this.mode));
+    this.element.append(this.frame);
 
     this.object = new CSS3DObject(this.element);
     this.scene = new THREE.Scene();
@@ -46,18 +47,58 @@ export class ScreenLayer {
     this.renderer.setSize(width, height);
   }
 
-  /** a, b: display UVs (u right, v up, 0..1). */
-  showSelection(a, b) {
-    const s = this.selection.style;
-    s.display = 'block';
-    s.left = `${Math.min(a.x, b.x) * this.pxWidth}px`;
-    s.top = `${(1 - Math.max(a.y, b.y)) * this.pxHeight}px`;
-    s.width = `${Math.abs(a.x - b.x) * this.pxWidth}px`;
-    s.height = `${Math.abs(a.y - b.y) * this.pxHeight}px`;
+  /**
+   * 'off' (overview: the scene needs the pointer), 'desk' or 'screen' (full screen).
+   * Also written to the page as <html data-mode> so it can adapt, e.g. a live site
+   * embedded in the page only takes input in full screen.
+   */
+  setMode(mode) {
+    this.mode = mode;
+    this.element.classList.toggle('live', mode !== 'off');
+    if (mode === 'off' && document.activeElement === this.frame) this.frame.blur();
+    try {
+      this.frame.contentDocument.documentElement.dataset.mode = mode;
+    } catch {
+      // not loaded yet (the load handler applies it) or navigated to another origin
+    }
   }
 
-  hideSelection() {
-    this.selection.style.display = 'none';
+  /**
+   * Pointer events inside the iframe never reach the parent window, so forward them.
+   * The frame's viewport is the screen, so its client coordinates map straight to display UVs.
+   * `click()` returns true to swallow the click before the page sees it.
+   * @param {{ move(u: number, v: number): void, down(): void, up(): void, click(): boolean, escape(): void }} on
+   */
+  forwardInput(on) {
+    const attach = () => {
+      let win;
+      try {
+        win = this.frame.contentWindow;
+        win.document; // throws if the frame navigated to another origin
+      } catch {
+        return;
+      }
+      const uv = (e) => [e.clientX / this.pxWidth, 1 - e.clientY / this.pxHeight];
+      win.addEventListener('pointermove', (e) => on.move(...uv(e)));
+      win.addEventListener('pointerdown', (e) => {
+        on.move(...uv(e));
+        if (e.button === 0) on.down();
+      });
+      win.addEventListener('pointerup', () => on.up());
+      win.addEventListener('pointercancel', () => on.up());
+      win.addEventListener('blur', () => on.up());
+      win.addEventListener('keydown', (e) => e.key === 'Escape' && on.escape());
+      win.addEventListener(
+        'click',
+        (e) => {
+          if (!on.click()) return;
+          e.preventDefault(); // don't follow the link under the cursor
+          e.stopPropagation();
+        },
+        true,
+      );
+    };
+    this.frame.addEventListener('load', attach);
   }
 
   render(camera) {

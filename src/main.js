@@ -9,6 +9,7 @@ import { ScreenLayer } from './core/screenLayer.js';
 import { CameraRig } from './core/cameraRig.js';
 import { createPoses } from './core/poses.js';
 import { Interaction } from './core/interaction.js';
+import { Hud } from './core/hud.js';
 
 // ---- renderer / scene / camera
 const canvas = document.getElementById('webgl');
@@ -45,7 +46,8 @@ const screen = new ScreenLayer({
 // ---- camera + interaction
 const rig = new CameraRig(camera);
 const poses = createPoses(seat, camera);
-const interaction = new Interaction({ camera, rig, poses, seat, hand, screen });
+const hud = new Hud();
+const interaction = new Interaction({ camera, rig, poses, seat, hand, screen, hud });
 
 // Keep roughly the same horizontal field of view on tall (phone) screens.
 const BASE_FOV = 40;
@@ -69,14 +71,16 @@ window.addEventListener('resize', resize);
 resize();
 
 // Dev hooks:
-//   ?view=overview | ?view=focus   skip the intro and start at that view
-//   ?sim=u,v[,fromU,fromV]         freeze with a fake pointer at (u, v) on the screen, optionally dragging
+//   ?view=overview | focus | screen   skip the intro and start at that view
+//   ?sim=u,v                       freeze zoomed in, with the hand at (u, v) on the screen
 const params = new URLSearchParams(window.location.search);
 if (params.has('sim')) {
-  const [u, v, fu, fv] = params.get('sim').split(',').map(Number);
-  interaction.simulate({ u, v, from: Number.isFinite(fu) ? [fu, fv] : null });
+  const [u, v] = params.get('sim').split(',').map(Number);
+  interaction.simulate({ u, v });
 } else if (params.get('view') === 'focus') {
   interaction.toFocus({ immediate: true });
+} else if (params.get('view') === 'screen') {
+  interaction.toScreen({ immediate: true });
 } else if (params.get('view') === 'overview') {
   rig.jump(poses.overview());
 } else {

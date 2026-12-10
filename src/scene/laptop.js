@@ -9,7 +9,7 @@ export const LAPTOP = {
   depth: 0.2481,
   height: 0.0168,
   lidThickness: 0.006,
-  displayWidth: 0.344, // 16:10, so the DOM screen stays 1440×900
+  displayWidth: 0.344, // 16:10, like the 1000×625 screen page
   displayHeight: 0.215,
   lidLean: 0.3, // radians past vertical
 };

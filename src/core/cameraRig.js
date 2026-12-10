@@ -8,17 +8,15 @@ export class CameraRig {
     this.camera = camera;
     this.pos = new THREE.Vector3();
     this.look = new THREE.Vector3();
-    this.from = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
-    this.to = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
+    this.from = { pos: new THREE.Vector3(), look: new THREE.Vector3(), parallax: 0, sway: 0 };
+    this.to = { pos: new THREE.Vector3(), look: new THREE.Vector3(), parallax: 0, sway: 0 };
     this.t = 1;
     this.duration = 1;
 
     this.pointer = new THREE.Vector2();
     this.smoothed = new THREE.Vector2();
-    this.parallax = 0;
-    this.parallaxTarget = 0;
-    this.sway = 0;
-    this.swayTarget = 0;
+    this.parallax = 0; // m of camera drift at the screen edge
+    this.sway = 0; // 0..1 idle drift
     this.time = 0;
 
     this._right = new THREE.Vector3();
@@ -36,17 +34,19 @@ export class CameraRig {
     this.to.pos.copy(pose.position);
     this.to.look.copy(pose.target);
     this.t = 1;
-    this.parallax = this.parallaxTarget = pose.parallax;
-    this.sway = this.swayTarget = pose.sway;
+    this.parallax = this.to.parallax = pose.parallax;
+    this.sway = this.to.sway = pose.sway;
   }
 
   goTo(pose, duration = 1.4) {
     this.from.pos.copy(this.pos);
     this.from.look.copy(this.look);
+    this.from.parallax = this.parallax;
+    this.from.sway = this.sway;
     this.to.pos.copy(pose.position);
     this.to.look.copy(pose.target);
-    this.parallaxTarget = pose.parallax;
-    this.swayTarget = pose.sway;
+    this.to.parallax = pose.parallax;
+    this.to.sway = pose.sway;
     this.t = 0;
     this.duration = duration;
   }
@@ -73,12 +73,13 @@ export class CameraRig {
       const k = easeInOut(this.t);
       this.pos.lerpVectors(this.from.pos, this.to.pos, k);
       this.look.lerpVectors(this.from.look, this.to.look, k);
+      // Blended with the move so they land exactly on the pose's values (0 in full screen,
+      // where any drift would slide the page under the cursor).
+      this.parallax = THREE.MathUtils.lerp(this.from.parallax, this.to.parallax, k);
+      this.sway = THREE.MathUtils.lerp(this.from.sway, this.to.sway, k);
     }
 
-    const s = 1 - Math.exp(-dt * 3);
     this.smoothed.lerp(this.pointer, 1 - Math.exp(-dt * 4));
-    this.parallax += (this.parallaxTarget - this.parallax) * s;
-    this.sway += (this.swayTarget - this.sway) * s;
 
     const cam = this.camera;
     cam.position.copy(this.pos);
