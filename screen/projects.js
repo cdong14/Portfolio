@@ -8,7 +8,7 @@
 //   year    optional
 
 export const profile = {
-  name: 'Your Name',
+  name: 'Matthew Dong',
   role: 'Student · University of Illinois Urbana-Champaign',
   intro: 'I build things for the web. Here are a few projects I’ve worked on.',
   about:
