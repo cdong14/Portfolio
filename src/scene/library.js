@@ -28,15 +28,15 @@ export function buildLibrary(m) {
   return { root, seat };
 }
 
-// My carrel, set up like the photo: laptop in the middle, bottle on its side and
-// phone to the left, chair pulled out.
+// My carrel, set up like the photo: laptop in the middle, bottle and phone to the
+// left, chair pulled out.
 function buildMySeat({ anchor, chair }, m) {
   const laptop = buildLaptop(m);
-  laptop.group.position.set(0, 0, 0.24);
+  laptop.group.position.set(0, 0, 0.32);
   anchor.add(laptop.group);
 
   const bottle = buildBottle(m);
-  bottle.position.set(-0.235, 0, 0.255);
+  bottle.position.set(-0.25, 0, 0.2);
   anchor.add(bottle);
 
   const phone = buildPhone(m);

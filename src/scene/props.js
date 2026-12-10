@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { box, shadows } from './util.js';
 
-// Plastic water bottle lying on its side; cap points toward -z.
-// Origin is on the desk under the bottom of the bottle.
+// Plastic water bottle standing upright. Origin is on the desk under its center.
 export function buildBottle(m) {
   const profile = [
     [0, 0],
@@ -16,21 +15,15 @@ export function buildBottle(m) {
     [0.0128, 0.2],
   ].map(([x, y]) => new THREE.Vector2(x, y));
 
-  const upright = new THREE.Group();
-  upright.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 28), m.plastic));
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 28), m.plastic));
   const label = new THREE.Mesh(new THREE.CylinderGeometry(0.0325, 0.0325, 0.055, 28, 1, true), m.label);
   label.position.y = 0.085;
-  upright.add(label);
+  g.add(label);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.016, 20), m.cap);
   cap.position.y = 0.207;
-  upright.add(cap);
-
-  upright.rotation.x = -Math.PI / 2;
-  upright.position.y = 0.032;
-  const g = new THREE.Group();
-  g.add(upright);
-  shadows(g);
-  return g;
+  g.add(cap);
+  return shadows(g);
 }
 
 export function buildPhone(m) {

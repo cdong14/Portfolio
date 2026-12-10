@@ -32,9 +32,9 @@ export function createPoses(seat, camera) {
   function focus() {
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const tanH = tanV * camera.aspect;
-    const target = displayCenter.clone().lerp(trackpadCenter, 0.55);
-    const dir = displayNormal.clone().add(new THREE.Vector3(0, 0.62, 0)).normalize();
-    const needH = 0.44;
+    const target = displayCenter.clone().lerp(trackpadCenter, 0.45);
+    const dir = displayNormal.clone().add(new THREE.Vector3(0, 0.55, 0)).normalize();
+    const needH = 0.46;
     const needW = LAPTOP.displayWidth * 1.22;
     const dist = Math.max(needH / 2 / tanV, needW / 2 / tanH);
     return { position: target.clone().addScaledVector(dir, dist), target, parallax: 0.004, sway: 0 };

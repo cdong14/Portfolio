@@ -2,15 +2,15 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { box, shadows } from './util.js';
 
-// 13" laptop, silver. Local frame: origin under the center of the base,
+// 16" laptop, silver. Local frame: origin under the center of the base,
 // keyboard faces +y, front edge (trackpad side) toward +z, hinge at -z.
 export const LAPTOP = {
-  width: 0.304,
-  depth: 0.212,
-  height: 0.0156,
+  width: 0.3557,
+  depth: 0.2481,
+  height: 0.0168,
   lidThickness: 0.006,
-  displayWidth: 0.2864, // 16:10
-  displayHeight: 0.179,
+  displayWidth: 0.344, // 16:10, so the DOM screen stays 1440×900
+  displayHeight: 0.215,
   lidLean: 0.3, // radians past vertical
 };
 
@@ -68,7 +68,7 @@ export function buildLaptop(m) {
   group.add(buildKeys(m, { rowWidth: 0.272, pitch, top: h, zStart: kbZ0 + 0.002 }));
 
   // Trackpad
-  const trackpad = { width: 0.13, depth: 0.075 };
+  const trackpad = { width: 0.16, depth: 0.0995 };
   trackpad.center = new THREE.Vector3(0, h + 0.0004, d / 2 - 0.01 - trackpad.depth / 2);
   group.add(
     box(trackpad.width, 0.0006, trackpad.depth, m.aluminumDark, 0, h + 0.0001, trackpad.center.z, {
